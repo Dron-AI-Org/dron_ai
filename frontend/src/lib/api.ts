@@ -152,10 +152,12 @@ export interface CareerMatchItem {
 
 export interface RoadmapTaskItem {
   id: string;
+  roadmap_id?: string;
   phase_number: number;
+  phase_title?: string;
   title: string;
   description: string | null;
-  skill_key: string | null;
+  skill_key?: string | null;
   priority: string;
   is_completed: boolean;
 }
@@ -163,7 +165,8 @@ export interface RoadmapTaskItem {
 export interface RoadmapItem {
   id: string;
   target_career_path: string;
-  total_phases: number;
+  total_phases?: number;
+  phases_json?: Array<Record<string, unknown>> | Record<string, unknown> | null;
   is_active: boolean;
   tasks: RoadmapTaskItem[];
 }
@@ -272,16 +275,19 @@ export const api = {
       "/career/paths"
     ),
   generateRoadmap: (targetCareer: string, maxPhases = 4) =>
-    requestJson<RoadmapItem>("/roadmaps/generate", {
+    requestJson<{ success: boolean; roadmap: RoadmapItem }>("/roadmaps/generate", {
       method: "POST",
       body: JSON.stringify({ target_career: targetCareer, max_phases: maxPhases }),
     }),
-  listRoadmaps: () => requestJson<{ items: RoadmapItem[] }>("/roadmaps"),
+  listRoadmaps: () => requestJson<{ success: boolean; roadmaps: RoadmapItem[] }>("/roadmaps"),
   updateRoadmapTask: (roadmapId: string, taskId: string, isCompleted: boolean) =>
-    requestJson<RoadmapTaskItem>(`/roadmaps/${roadmapId}/tasks/${taskId}`, {
-      method: "PATCH",
-      body: JSON.stringify({ is_completed: isCompleted }),
-    }),
+    requestJson<{ success: boolean; task: RoadmapTaskItem }>(
+      `/roadmaps/${roadmapId}/tasks/${taskId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ is_completed: isCompleted }),
+      }
+    ),
   getTelemetry: () => requestJson<TelemetryResponse>("/metrics/telemetry"),
   syncMetrics: (payload: { github_handle?: string; leetcode_username?: string }) =>
     requestJson<TelemetryResponse>("/metrics/sync", {

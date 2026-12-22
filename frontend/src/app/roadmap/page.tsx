@@ -100,11 +100,15 @@ export default function RoadmapPage() {
         <p className="text-sm text-slate-500">Loading roadmaps...</p>
       ) : roadmapsQuery.isError ? (
         <p className="text-sm text-rose-600">{roadmapsQuery.error.message}</p>
-      ) : !roadmapsQuery.data || roadmapsQuery.data.items.length === 0 ? (
+      ) : !roadmapsQuery.data?.roadmaps?.length ? (
         <p className="text-sm text-slate-500">No roadmaps yet. Select a target role above.</p>
       ) : (
         <div className="space-y-6">
-          {roadmapsQuery.data.items.map((roadmap) => (
+          {roadmapsQuery.data.roadmaps.map((roadmap) => {
+            const phaseCount = Array.isArray(roadmap.phases_json)
+              ? roadmap.phases_json.length
+              : (roadmap.total_phases ?? new Set(roadmap.tasks.map((t) => t.phase_number)).size);
+            return (
             <div
               key={roadmap.id}
               className="rounded-xl border border-emerald-100 bg-white p-6 shadow-sm space-y-4"
@@ -114,7 +118,7 @@ export default function RoadmapPage() {
                   {roadmap.target_career_path}
                 </h2>
                 <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-medium">
-                  {roadmap.total_phases} Phases
+                  {phaseCount} Phases
                 </span>
               </div>
               <div className="space-y-2">
@@ -151,7 +155,8 @@ export default function RoadmapPage() {
                 ))}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </AppShell>
